@@ -1,0 +1,49 @@
+--// INSTANT INTERACT (SEM BUG)
+
+local player = game.Players.LocalPlayer
+
+local function getHRP()
+    local char = player.Character or player.CharacterAdded:Wait()
+    return char:WaitForChild("HumanoidRootPart")
+end
+
+-- 🔥 deixa instantâneo mas NÃO ativa tudo
+local function instantInteract()
+    for _, v in pairs(workspace:GetDescendants()) do
+        if v:IsA("ProximityPrompt") then
+            v.HoldDuration = 0
+            v.RequiresLineOfSight = false
+        end
+    end
+end
+
+-- 🔥 AUTO INTERACT APENAS PERTO
+task.spawn(function()
+    while true do
+        local hrp = getHRP()
+
+        for _, v in pairs(workspace:GetDescendants()) do
+            if v:IsA("ProximityPrompt") and v.Parent and v.Parent:IsA("BasePart") then
+                
+                local dist = (hrp.Position - v.Parent.Position).Magnitude
+
+                -- só ativa se estiver perto
+                if dist < 10 then
+                    fireproximityprompt(v)
+                end
+            end
+        end
+
+        task.wait(0.2)
+    end
+end)
+
+-- aplicar sempre
+workspace.DescendantAdded:Connect(function(v)
+    if v:IsA("ProximityPrompt") then
+        v.HoldDuration = 0
+        v.RequiresLineOfSight = false
+    end
+end)
+
+instantInteract()
